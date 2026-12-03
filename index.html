@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Compteur</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef1f4; --surface: #ffffff; --fg: #151b22; --muted: #5b6672; --line: #d5dce3;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1418; --surface: #182027; --fg: #eaeff3; --muted: #93a0ac; --line: #2b3640; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  font-size: 16px; line-height: 1.5; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 32px max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px));
+}
+.card {
+  width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 14px; padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.label {
+  font-family: var(--font-display); font-weight: 500; font-size: 14px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted); margin: 0; text-align: center; overflow-wrap: anywhere;
+}
+.score {
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(88px, 28vw, 176px);
+  line-height: 1; margin: 0; font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+  overflow-wrap: anywhere; text-align: center;
+}
+.note { color: var(--muted); font-size: 13px; margin: 0; text-align: center; }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1 class="label" id="label">Score</h1>
+  <p class="score" id="score" aria-live="polite">–</p>
+  <p class="note" id="note"></p>
+</main>
+<script>
+var labelEl = document.getElementById('label');
+var scoreEl = document.getElementById('score');
+var noteEl = document.getElementById('note');
+
+async function load() {
+  try {
+    var res = await fetch('score.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    var data = await res.json();
+    labelEl.textContent = data.label || 'Score';
+    scoreEl.textContent = String(data.score);
+    noteEl.textContent = '';
+  } catch (e) {
+    noteEl.textContent = 'Impossible de lire le score pour le moment.';
+  }
+}
+load();
+setInterval(load, 30000); // le score se rafraîchit tout seul toutes les 30 secondes
+</script>
+</body>
+</html>
