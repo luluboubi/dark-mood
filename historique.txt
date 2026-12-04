@@ -1,0 +1,16 @@
+# Une ligne par changement, au format :   +1 : la raison
+# Tu peux ajouter une date devant :       04/12/2026 +1 : la raison
+# Les lignes qui commencent par # sont ignorées.
+# Exemples (retire le # pour les activer) :
+14/11/2026 +1 : G "Après, si on a chacun peur que l'autre tombe amoureux de nous-même, c'est peut-être pas mal, non ?" - L "Je pense que c'est faire attention à l'autre" - G "Sache quand même que tu es le plus exposé". Nouveau score : +1
+14/11/2026 +0.5 : L "(je survivrai [à ne pas te voir avant ton retour])" - G "J'en suis pas si sûr". Nouveau score : +1.5
+16/11/2026 +2 : L "t'aimes pas mes abdos ?" - G "lesquels ?". Nouveau score : +3.5
+1 donnée le 17/11/2026 dans un boulevard du 11ème arrondissement. Nouveau score : +2.5
+17/11/2026 +0.5 : G "sehr dick". Nouveau score : +3
+18/11/2026 -1 : a réussi à se détacher (un peu) de C. Nouveau score : +2
+29/11/2026 +2 : G "t'as oublié de répondre, grande dadaise". Nouveau score : +4
+29/11/2026 +1 : G "c'est toi qui vas prendre un coup de martinet sur ton petit cul". Nouveau score : +5
+01/12/2026 +1 : G "fais-pas semblant de travailler". Nouveau score : +6
+04/12/2026 -3 : est malade et a été particulièrement mignon. Nouveau score : +3
+
+titre : Le Compteur

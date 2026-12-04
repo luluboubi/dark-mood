@@ -4,65 +4,232 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Le Compteur</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root {
-  --bg: #eef1f4; --surface: #ffffff; --fg: #151b22; --muted: #5b6672; --line: #d5dce3;
+  --bg: #f1eff2; --surface: #ffffff; --fg: #1a1620; --muted: #655f6e; --line: #ddd8e2;
+  --up: #9a5a00; --up-bg: #f8ead2;        /* + : points ajoutés */
+  --down: #4a4a8f; --down-bg: #e5e5f5;    /* − : points retirés (bon comportement) */
+  --spank: #a3264d; --spank-bg: #f9e1e8;  /* ligne « donnée » */
+  --g: #1d7a3e; --l: #1f5fb8;             /* paroles de G et de L */
   --font-display: "Space Grotesk", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0f1418; --surface: #182027; --fg: #eaeff3; --muted: #93a0ac; --line: #2b3640; color-scheme: dark; }
+  :root {
+    --bg: #131016; --surface: #1d1922; --fg: #eee9f2; --muted: #9d96a8; --line: #302a38;
+    --up: #f0b45a; --up-bg: #3b2c12;
+    --down: #a9a9ee; --down-bg: #25254a;
+    --spank: #f08aa6; --spank-bg: #3d1a27;
+    --g: #6fd392; --l: #7db2ff; color-scheme: dark;
+  }
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body);
   font-size: 16px; line-height: 1.5; min-height: 100vh;
-  display: flex; align-items: center; justify-content: center;
-  padding: 32px max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px));
+  padding: 32px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
 }
-.card {
-  width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--line);
-  border-radius: 14px; padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px;
-}
-.label {
+main { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 28px 24px; }
+.total { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.label, h2 {
   font-family: var(--font-display); font-weight: 500; font-size: 14px; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--muted); margin: 0; text-align: center; overflow-wrap: anywhere;
+  text-transform: uppercase; color: var(--muted); margin: 0; overflow-wrap: anywhere;
 }
+.label { text-align: center; }
 .score {
   font-family: var(--font-display); font-weight: 700; font-size: clamp(88px, 28vw, 176px);
   line-height: 1; margin: 0; font-variant-numeric: tabular-nums; letter-spacing: -.02em;
   overflow-wrap: anywhere; text-align: center;
 }
-.note { color: var(--muted); font-size: 13px; margin: 0; text-align: center; }
+.count { margin: 0; color: var(--muted); font-size: 14px; text-align: center; }
+h2 { margin-bottom: 8px; }
+
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); padding: 8px 12px; border-bottom: 1px solid var(--line);
+}
+td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+th.num, td.num { text-align: right; }
+.date { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.delta {
+  display: inline-block; min-width: 56px; text-align: center; padding: 2px 10px; border-radius: 999px;
+  font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.delta.up { background: var(--up-bg); color: var(--up); }
+.delta.down { background: var(--down-bg); color: var(--down); }
+.total-col { font-family: var(--font-display); font-weight: 700; }
+.reason { overflow-wrap: anywhere; }
+.sp { font-weight: 500; }
+.sp.g { color: var(--g); }
+.sp.l { color: var(--l); }
+tr.spank td { background: var(--spank-bg); }
+tr.spank .reason { font-weight: 600; }
+.tag {
+  display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 6px; background: var(--spank);
+  color: var(--surface); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+}
+.note { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+
+@media (max-width: 640px) {
+  .card { padding: 20px 16px; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table, tbody { display: block; }
+  tr { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "date delta score" "reason reason reason"; gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: center; }
+  tbody tr:last-child { border-bottom: 0; }
+  td { display: block; padding: 0; border: 0; }
+  td.date { grid-area: date; }
+  td.d { grid-area: delta; }
+  td.s { grid-area: score; text-align: right; }
+  td.reason { grid-area: reason; }
+  tr.spank { padding: 12px; margin: 0 -12px; border-radius: 10px; background: var(--spank-bg); border-bottom: 0; }
+  tr.spank td { background: transparent; }
+}
 </style>
 </head>
 <body>
-<main class="card">
-  <h1 class="label" id="label">Score</h1>
-  <p class="score" id="score" aria-live="polite">–</p>
-  <p class="note" id="note"></p>
+<main>
+  <section class="card total">
+    <h1 class="label" id="label">Le Compteur</h1>
+    <p class="score" id="score" aria-live="polite">–</p>
+    <p class="count" id="count"></p>
+  </section>
+  <section class="card">
+    <h2>Historique</h2>
+    <table id="table" hidden>
+      <thead>
+        <tr><th>Date</th><th class="num">Points</th><th>Raison</th><th class="num">Nouveau score</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="note" id="note"></p>
+  </section>
 </main>
 <script>
 var labelEl = document.getElementById('label');
 var scoreEl = document.getElementById('score');
+var countEl = document.getElementById('count');
+var tableEl = document.getElementById('table');
+var rowsEl = document.getElementById('rows');
 var noteEl = document.getElementById('note');
+
+var DATE = '(\\d{1,2}[\\/.]\\d{1,2}(?:[\\/.]\\d{2,4})?)';
+var NUM = '(\\d+(?:[.,]\\d+)?)';
+// Changement de points :  [date] +1 : raison   (le moins peut être -, − ou –)
+var LINE = new RegExp('^(?:' + DATE + '\\s+)?([+\\-\u2212\u2013])\\s*' + NUM + '\\s*:\\s*(.*)$');
+// Ligne « donnée » :  1 donnée le 17/11/2026 détail   (ou « 2 données le ... »)
+var SPANK = new RegExp('^' + NUM + '\\s+donn[\u00e9e]es?\\s+le\\s+' + DATE + '\\s*[,.:;-]?\\s*(.*)$', 'i');
+// Ancien « Nouveau score : +3 » tapé à la main : ignoré, le site recalcule.
+var TYPED_TOTAL = /[.\s]*Nouveau score\s*:\s*[+\-\u2212\u2013]?\s*\d+(?:[.,]\d+)?\s*$/i;
+// Paroles :  G "..."   ou   L "..."
+var SPEECH = /(^|[\s(])([GL])\s*["\u201c]([^"\u201d]*)["\u201d]/g;
+
+function toNum(s) { return parseFloat(String(s).replace(',', '.')); }
+function round2(x) { return Math.round(x * 100) / 100; }
+function fmt(n, signed) {
+  var s = Math.abs(n).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+  if (!signed) return (n < 0 ? '\u2212' : '') + s;
+  return (n > 0 ? '+' : n < 0 ? '\u2212' : '') + s;
+}
+
+function parse(text) {
+  var label = 'Le Compteur', entries = [], total = 0, spanks = 0;
+  text.split(/\r?\n/).forEach(function (raw) {
+    var line = raw.trim();
+    if (!line || line.charAt(0) === '#') return;
+    var t = line.match(/^titre\s*:\s*(.+)$/i);
+    if (t) { label = t[1].trim(); return; }
+    var e = null, m;
+    if ((m = line.match(SPANK))) {
+      var n = toNum(m[1]);
+      e = { spank: true, date: m[2], delta: -n, reason: m[3] };
+      spanks += n;
+    } else if ((m = line.match(LINE))) {
+      var v = toNum(m[3]);
+      e = { spank: false, date: m[1] || '', delta: m[2] === '+' ? v : -v, reason: m[4] };
+    }
+    if (!e) return;
+    e.reason = e.reason.replace(TYPED_TOTAL, '').trim();
+    total = round2(total + e.delta);
+    e.total = total;
+    entries.push(e);
+  });
+  return { label: label, entries: entries, total: total, spanks: spanks };
+}
+
+// Écrit la raison en colorant les paroles de G (vert) et de L (bleu), lettre comprise.
+function fillReason(cell, text) {
+  var last = 0, m;
+  SPEECH.lastIndex = 0;
+  while ((m = SPEECH.exec(text))) {
+    var start = m.index + m[1].length;
+    cell.appendChild(document.createTextNode(text.slice(last, start)));
+    var sp = document.createElement('span');
+    sp.className = 'sp ' + (m[2] === 'G' ? 'g' : 'l');
+    sp.textContent = text.slice(start, m.index + m[0].length);
+    cell.appendChild(sp);
+    last = m.index + m[0].length;
+  }
+  cell.appendChild(document.createTextNode(text.slice(last)));
+}
+
+function cell(cls, text) {
+  var td = document.createElement('td');
+  if (cls) td.className = cls;
+  if (text != null) td.textContent = text;
+  return td;
+}
+
+function show(data) {
+  labelEl.textContent = data.label;
+  document.title = data.label;
+  scoreEl.textContent = fmt(data.total, true);
+  countEl.textContent = data.spanks
+    ? fmt(data.spanks, false) + (data.spanks > 1 ? ' données' : ' donnée')
+    : '';
+  rowsEl.textContent = '';
+  data.entries.slice().reverse().forEach(function (e) {
+    var tr = document.createElement('tr');
+    if (e.spank) tr.className = 'spank';
+    tr.appendChild(cell('date', e.date));
+    var d = cell('num d');
+    var pill = document.createElement('span');
+    pill.className = 'delta ' + (e.delta > 0 ? 'up' : 'down');
+    pill.textContent = fmt(e.delta, true);
+    d.appendChild(pill);
+    tr.appendChild(d);
+    var r = cell('reason');
+    if (e.spank) {
+      var tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = 'Donnée';
+      r.appendChild(tag);
+    }
+    fillReason(r, e.reason);
+    tr.appendChild(r);
+    tr.appendChild(cell('num s total-col', fmt(e.total, true)));
+    rowsEl.appendChild(tr);
+  });
+  tableEl.hidden = !data.entries.length;
+  noteEl.textContent = data.entries.length ? '' : 'Aucun changement pour le moment.';
+}
 
 async function load() {
   try {
-    var res = await fetch('score.json?t=' + Date.now(), { cache: 'no-store' });
+    var res = await fetch('historique.txt?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
-    var data = await res.json();
-    labelEl.textContent = data.label || 'Score';
-    scoreEl.textContent = String(data.score);
-    noteEl.textContent = '';
+    show(parse(await res.text()));
   } catch (e) {
-    noteEl.textContent = 'Impossible de lire le score pour le moment.';
+    noteEl.textContent = 'Impossible de lire l\u2019historique pour le moment.';
   }
 }
 load();
-setInterval(load, 30000); // le score se rafraîchit tout seul toutes les 30 secondes
+setInterval(load, 30000); // rafraîchissement automatique toutes les 30 secondes
 </script>
 </body>
 </html>
